@@ -12,6 +12,11 @@ test_expect_success 'Set up test repository' '
 	echo 4b825dc642cb6eb9a060e54bf8d69288fbee4904 >empty_tree
 '
 
+test_expect_success 'List with no tests configured' '
+	git-test list >actual &&
+	test_must_be_empty actual
+'
+
 test_expect_success 'Configure a default test' '
 	git-test add "echo foo" 2>warning &&
 	test_must_fail grep -q "there are already results" warning &&
@@ -20,6 +25,12 @@ test_expect_success 'Configure a default test' '
 	test_cmp expected actual &&
 	git rev-parse --verify --quiet refs/notes/tests/default^{tree} >tree &&
 	test_cmp empty_tree tree
+'
+
+test_expect_success 'List the default test' '
+	printf "default:${LF}    command = echo foo${LF}" >expected &&
+	git-test list >actual &&
+	test_cmp expected actual
 '
 
 test_expect_success 'Change the default test' '
@@ -75,6 +86,11 @@ test_expect_success 'Remove the default test' '
 	git-test remove &&
 	test_must_fail git config --get test.default.command &&
 	test_must_fail git rev-parse --verify --quiet refs/notes/tests/default
+'
+
+test_expect_success 'List after removing the last test' '
+	git-test list >actual &&
+	test_must_be_empty actual
 '
 
 test_expect_success 'forget-results for an undefined test' '
