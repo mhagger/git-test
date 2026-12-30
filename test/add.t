@@ -17,6 +17,10 @@ test_expect_success 'List with no tests configured' '
 	test_must_be_empty actual
 '
 
+test_expect_success 'Remove with no tests configured' '
+	git-test remove
+'
+
 test_expect_success 'Configure a default test' '
 	git-test add "echo foo" 2>warning &&
 	test_must_fail grep -q "there are already results" warning &&
@@ -86,6 +90,10 @@ test_expect_success 'Remove the default test' '
 	git-test remove &&
 	test_must_fail git config --get test.default.command &&
 	test_must_fail git rev-parse --verify --quiet refs/notes/tests/default
+'
+
+test_expect_success 'Remove after the last test is gone' '
+	git-test remove
 '
 
 test_expect_success 'List after removing the last test' '
